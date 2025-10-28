@@ -141,3 +141,25 @@ export const calculateUserHoursWorked = async (
   const res = await runQuery(query, [userId, startDate, endDate]);
   return res.rows;
 };
+
+export const getDailyStaffingReport = async (
+  startDate: string,
+  endDate: string
+) => {
+  const query = `
+    SELECT
+      s.date,
+      COUNT(DISTINCT s.id) as total_slots,
+      SUM(s.capacity) as total_capacity,
+      COUNT(CASE WHEN a.assignment_status = 'confirmed' THEN 1 END) as confirmed_assignments,
+      COUNT(CASE WHEN a.assignment_status = 'waitlisted' THEN 1 END) as waitlisted_assignments,
+      SUM(s.capacity) - COUNT(CASE WHEN a.assignment_status = 'confirmed' THEN 1 END) as available_spots
+    FROM slots s
+    LEFT JOIN assignments a ON s.id = a.slot_id
+    WHERE s.date BETWEEN $1 AND $2
+    GROUP BY s.date
+    ORDER BY s.date
+  `;
+  const res = await runQuery(query, [startDate, endDate]);
+  return res.rows;
+};

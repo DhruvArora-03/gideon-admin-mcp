@@ -11,6 +11,7 @@ import {
   getSessionsByDate,
   getAssignmentsForDate,
   calculateUserHoursWorked,
+  getDailyStaffingReport,
 } from "./queries";
 
 const mcp = new McpServer({
@@ -279,6 +280,34 @@ mcp.tool("Calculate user hours worked", {
           text: JSON.stringify(results[0]),
         },
       ],
+    };
+  },
+});
+
+mcp.tool("Get daily staffing report", {
+  description:
+    "Get staffing levels for each day in a date range with slot counts, capacity, and assignment details",
+  inputSchema: z.object({
+    startDate: z.string().describe("Start date (YYYY-MM-DD format)"),
+    endDate: z.string().describe("End date (YYYY-MM-DD format)"),
+  }),
+  handler: async (args) => {
+    const report = await getDailyStaffingReport(args.startDate, args.endDate);
+    if (report.length === 0) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `No slots found between ${args.startDate} and ${args.endDate}`,
+          },
+        ],
+      };
+    }
+    return {
+      content: report.map((day: any) => ({
+        type: "text",
+        text: JSON.stringify(day),
+      })),
     };
   },
 });
