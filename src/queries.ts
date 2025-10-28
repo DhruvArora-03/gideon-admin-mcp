@@ -180,3 +180,24 @@ export const getAvailableSlots = async (date?: string) => {
   const res = await runQuery(query, [date || null]);
   return res.rows;
 };
+
+export const getUserScheduleSummary = async (
+  userId: string,
+  daysAhead: number = 7
+) => {
+  const query = `
+    SELECT
+      s.date,
+      s.start_time,
+      s.end_time,
+      a.assignment_status,
+      EXTRACT(EPOCH FROM (s.end_time - s.start_time)) / 3600 as hours
+    FROM assignments a
+    JOIN slots s ON a.slot_id = s.id
+    WHERE a.user_id = $1
+      AND s.date BETWEEN CURRENT_DATE AND CURRENT_DATE + $2
+    ORDER BY s.date, s.start_time
+  `;
+  const res = await runQuery(query, [userId, daysAhead]);
+  return res.rows;
+};

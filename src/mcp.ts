@@ -13,6 +13,7 @@ import {
   calculateUserHoursWorked,
   getDailyStaffingReport,
   getAvailableSlots,
+  getUserScheduleSummary,
 } from "./queries";
 
 const mcp = new McpServer({
@@ -340,6 +341,42 @@ mcp.tool("Get available slots", {
       content: slots.map((slot: any) => ({
         type: "text",
         text: JSON.stringify(slot),
+      })),
+    };
+  },
+});
+
+mcp.tool("Get user schedule summary", {
+  description:
+    "Get a summary of a user's upcoming schedule with assignment status and hours",
+  inputSchema: z.object({
+    userId: z.string().uuid().describe("User's unique identifier"),
+    daysAhead: z
+      .number()
+      .int()
+      .positive()
+      .default(7)
+      .describe("Number of days to look ahead (default: 7)"),
+  }),
+  handler: async (args) => {
+    const schedule = await getUserScheduleSummary(
+      args.userId,
+      args.daysAhead || 7
+    );
+    if (schedule.length === 0) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `No upcoming assignments found for user ${args.userId} in the next ${args.daysAhead || 7} days`,
+          },
+        ],
+      };
+    }
+    return {
+      content: schedule.map((item: any) => ({
+        type: "text",
+        text: JSON.stringify(item),
       })),
     };
   },
