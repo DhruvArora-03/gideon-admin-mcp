@@ -1,6 +1,12 @@
 import { McpServer, StreamableHttpTransport } from "mcp-lite";
 import { z } from "zod";
-import { getAllUsers, getUsersByFirstName, getUserByEmail, getUserById } from "./queries";
+import {
+  getAllUsers,
+  getUsersByFirstName,
+  getUserByEmail,
+  getUserById,
+  getUserAssignments,
+} from "./queries";
 
 const mcp = new McpServer({
   name: "gideon-admin-mcp",
@@ -101,6 +107,33 @@ mcp.tool("Get user by ID", {
           text: JSON.stringify(users[0]),
         },
       ],
+    };
+  },
+});
+
+mcp.tool("Get user assignments", {
+  description:
+    "Get all assignments for a specific user, including slot details (date, time, capacity)",
+  inputSchema: z.object({
+    userId: z.string().uuid().describe("User's unique identifier"),
+  }),
+  handler: async (args) => {
+    const assignments = await getUserAssignments(args.userId);
+    if (assignments.length === 0) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `No assignments found for user ID: ${args.userId}`,
+          },
+        ],
+      };
+    }
+    return {
+      content: assignments.map((assignment: any) => ({
+        type: "text",
+        text: JSON.stringify(assignment),
+      })),
     };
   },
 });
