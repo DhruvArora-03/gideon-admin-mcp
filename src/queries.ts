@@ -163,3 +163,20 @@ export const getDailyStaffingReport = async (
   const res = await runQuery(query, [startDate, endDate]);
   return res.rows;
 };
+
+export const getAvailableSlots = async (date?: string) => {
+  const query = `
+    SELECT
+      s.*,
+      COUNT(CASE WHEN a.assignment_status = 'confirmed' THEN 1 END) as confirmed_count,
+      s.capacity - COUNT(CASE WHEN a.assignment_status = 'confirmed' THEN 1 END) as available_spots
+    FROM slots s
+    LEFT JOIN assignments a ON s.id = a.slot_id
+    WHERE ($1::date IS NULL OR s.date = $1)
+    GROUP BY s.id
+    HAVING COUNT(CASE WHEN a.assignment_status = 'confirmed' THEN 1 END) < s.capacity
+    ORDER BY s.date, s.start_time
+  `;
+  const res = await runQuery(query, [date || null]);
+  return res.rows;
+};

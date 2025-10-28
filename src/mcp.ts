@@ -12,6 +12,7 @@ import {
   getAssignmentsForDate,
   calculateUserHoursWorked,
   getDailyStaffingReport,
+  getAvailableSlots,
 } from "./queries";
 
 const mcp = new McpServer({
@@ -307,6 +308,38 @@ mcp.tool("Get daily staffing report", {
       content: report.map((day: any) => ({
         type: "text",
         text: JSON.stringify(day),
+      })),
+    };
+  },
+});
+
+mcp.tool("Get available slots", {
+  description:
+    "Get slots that still have available capacity. Optionally filter by a specific date.",
+  inputSchema: z.object({
+    date: z
+      .string()
+      .optional()
+      .describe("Optional date to filter by (YYYY-MM-DD format)"),
+  }),
+  handler: async (args) => {
+    const slots = await getAvailableSlots(args.date);
+    if (slots.length === 0) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: args.date
+              ? `No available slots found for date: ${args.date}`
+              : "No available slots found",
+          },
+        ],
+      };
+    }
+    return {
+      content: slots.map((slot: any) => ({
+        type: "text",
+        text: JSON.stringify(slot),
       })),
     };
   },
