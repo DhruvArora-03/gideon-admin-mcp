@@ -43,3 +43,13 @@ export const getUserByEmail = async (email: string) => {
   const res = await runQuery(query, [email]);
   return res.rows;
 };
+
+export const getUserById = async (userId: string) => {
+  const query = `
+    SELECT *
+    FROM profiles
+    WHERE id = $1
+  `;
+  const res = await runQuery(query, [userId]);
+  return res.rows;
+};
