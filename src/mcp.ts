@@ -7,6 +7,7 @@ import {
   getUserById,
   getUserAssignments,
   getSlotsByDate,
+  getActiveSessions,
 } from "./queries";
 
 const mcp = new McpServer({
@@ -161,6 +162,30 @@ mcp.tool("Get slots by date", {
       content: slots.map((slot: any) => ({
         type: "text",
         text: JSON.stringify(slot),
+      })),
+    };
+  },
+});
+
+mcp.tool("Get active sessions", {
+  description:
+    "Get all currently active sessions (clocked in but not clocked out)",
+  handler: async () => {
+    const sessions = await getActiveSessions();
+    if (sessions.length === 0) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: "No active sessions found",
+          },
+        ],
+      };
+    }
+    return {
+      content: sessions.map((session: any) => ({
+        type: "text",
+        text: JSON.stringify(session),
       })),
     };
   },

@@ -81,3 +81,15 @@ export const getSlotsByDate = async (date: string) => {
   const res = await runQuery(query, [date]);
   return res.rows;
 };
+
+export const getActiveSessions = async () => {
+  const query = `
+    SELECT s.*, p.first_name, p.last_name, p.email
+    FROM sessions s
+    JOIN profiles p ON s.user_id = p.id
+    WHERE s.clock_out IS NULL
+    ORDER BY s.clock_in
+  `;
+  const res = await runQuery(query);
+  return res.rows;
+};
