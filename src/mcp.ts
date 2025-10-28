@@ -1,6 +1,6 @@
 import { McpServer, StreamableHttpTransport } from "mcp-lite";
 import { z } from "zod";
-import { getAllUsers, getUsersByFirstName } from "./queries";
+import { getAllUsers, getUsersByFirstName, getUserByEmail } from "./queries";
 
 const mcp = new McpServer({
   name: "gideon-admin-mcp",
@@ -45,6 +45,34 @@ mcp.tool("Get users by first name", {
         type: "text",
         text: JSON.stringify(user),
       })),
+    };
+  },
+});
+
+mcp.tool("Get user by email", {
+  description: "Find a specific user by their email address",
+  inputSchema: z.object({
+    email: z.string().email().describe("User's email address"),
+  }),
+  handler: async (args) => {
+    const users = await getUserByEmail(args.email);
+    if (users.length === 0) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `No user found with email: ${args.email}`,
+          },
+        ],
+      };
+    }
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(users[0]),
+        },
+      ],
     };
   },
 });
