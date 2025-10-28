@@ -93,3 +93,15 @@ export const getActiveSessions = async () => {
   const res = await runQuery(query);
   return res.rows;
 };
+
+export const getSessionsByDate = async (date: string) => {
+  const query = `
+    SELECT s.*, p.first_name, p.last_name, p.role
+    FROM sessions s
+    JOIN profiles p ON s.user_id = p.id
+    WHERE DATE(s.clock_in) = $1
+    ORDER BY s.clock_in
+  `;
+  const res = await runQuery(query, [date]);
+  return res.rows;
+};

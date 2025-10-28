@@ -8,6 +8,7 @@ import {
   getUserAssignments,
   getSlotsByDate,
   getActiveSessions,
+  getSessionsByDate,
 } from "./queries";
 
 const mcp = new McpServer({
@@ -178,6 +179,33 @@ mcp.tool("Get active sessions", {
           {
             type: "text",
             text: "No active sessions found",
+          },
+        ],
+      };
+    }
+    return {
+      content: sessions.map((session: any) => ({
+        type: "text",
+        text: JSON.stringify(session),
+      })),
+    };
+  },
+});
+
+mcp.tool("Get sessions by date", {
+  description:
+    "Get all sessions for a specific date with user details (name, role)",
+  inputSchema: z.object({
+    date: z.string().describe("The date to query (YYYY-MM-DD format)"),
+  }),
+  handler: async (args) => {
+    const sessions = await getSessionsByDate(args.date);
+    if (sessions.length === 0) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `No sessions found for date: ${args.date}`,
           },
         ],
       };
