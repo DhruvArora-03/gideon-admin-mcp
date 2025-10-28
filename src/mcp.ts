@@ -9,6 +9,7 @@ import {
   getSlotsByDate,
   getActiveSessions,
   getSessionsByDate,
+  getAssignmentsForDate,
 } from "./queries";
 
 const mcp = new McpServer({
@@ -214,6 +215,33 @@ mcp.tool("Get sessions by date", {
       content: sessions.map((session: any) => ({
         type: "text",
         text: JSON.stringify(session),
+      })),
+    };
+  },
+});
+
+mcp.tool("Get assignments for date", {
+  description:
+    "Get all assignments for a specific date with user and slot details",
+  inputSchema: z.object({
+    date: z.string().describe("The date to query (YYYY-MM-DD format)"),
+  }),
+  handler: async (args) => {
+    const assignments = await getAssignmentsForDate(args.date);
+    if (assignments.length === 0) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `No assignments found for date: ${args.date}`,
+          },
+        ],
+      };
+    }
+    return {
+      content: assignments.map((assignment: any) => ({
+        type: "text",
+        text: JSON.stringify(assignment),
       })),
     };
   },

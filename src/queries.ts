@@ -105,3 +105,16 @@ export const getSessionsByDate = async (date: string) => {
   const res = await runQuery(query, [date]);
   return res.rows;
 };
+
+export const getAssignmentsForDate = async (date: string) => {
+  const query = `
+    SELECT a.*, p.first_name, p.last_name, p.email, s.start_time, s.end_time
+    FROM assignments a
+    JOIN profiles p ON a.user_id = p.id
+    JOIN slots s ON a.slot_id = s.id
+    WHERE s.date = $1
+    ORDER BY s.start_time, p.last_name
+  `;
+  const res = await runQuery(query, [date]);
+  return res.rows;
+};
