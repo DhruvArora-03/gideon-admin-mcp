@@ -12,20 +12,13 @@ mcp.tool("Get all user info", {
   description:
     "Get some basic information about all of the users in the database",
   handler: async () => {
-    try {
-      const users = await getAllUsers();
-      return {
-        content: users.map((user: any) => ({
-          type: "text",
-          text: JSON.stringify(user),
-        })),
-      };
-    } catch (error: any) {
-      console.log(error);
-      return {
-        content: [{ type: "text", text: error.message ?? "unknown error" }],
-      };
-    }
+    const users = await getAllUsers();
+    return {
+      content: users.map((user: any) => ({
+        type: "text",
+        text: JSON.stringify(user),
+      })),
+    };
   },
 });
 
@@ -36,30 +29,23 @@ mcp.tool("Get users by first name", {
     firstName: z.string().describe("The first name to search for"),
   }),
   handler: async (args) => {
-    try {
-      const users = await getUsersByFirstName(args.firstName);
-      if (users.length === 0) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: `No users found with first name: ${args.firstName}`,
-            },
-          ],
-        };
-      }
+    const users = await getUsersByFirstName(args.firstName);
+    if (users.length === 0) {
       return {
-        content: users.map((user: any) => ({
-          type: "text",
-          text: JSON.stringify(user),
-        })),
-      };
-    } catch (error: any) {
-      console.log(error);
-      return {
-        content: [{ type: "text", text: error.message ?? "unknown error" }],
+        content: [
+          {
+            type: "text",
+            text: `No users found with first name: ${args.firstName}`,
+          },
+        ],
       };
     }
+    return {
+      content: users.map((user: any) => ({
+        type: "text",
+        text: JSON.stringify(user),
+      })),
+    };
   },
 });
 
