@@ -6,6 +6,7 @@ import {
   getUserByEmail,
   getUserById,
   getUserAssignments,
+  getSlotsByDate,
 } from "./queries";
 
 const mcp = new McpServer({
@@ -133,6 +134,33 @@ mcp.tool("Get user assignments", {
       content: assignments.map((assignment: any) => ({
         type: "text",
         text: JSON.stringify(assignment),
+      })),
+    };
+  },
+});
+
+mcp.tool("Get slots by date", {
+  description:
+    "Get all time slots for a specific date with confirmed count and available spots",
+  inputSchema: z.object({
+    date: z.string().describe("The date to query (YYYY-MM-DD format)"),
+  }),
+  handler: async (args) => {
+    const slots = await getSlotsByDate(args.date);
+    if (slots.length === 0) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `No slots found for date: ${args.date}`,
+          },
+        ],
+      };
+    }
+    return {
+      content: slots.map((slot: any) => ({
+        type: "text",
+        text: JSON.stringify(slot),
       })),
     };
   },
