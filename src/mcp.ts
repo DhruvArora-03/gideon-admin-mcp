@@ -10,6 +10,7 @@ import {
   getActiveSessions,
   getSessionsByDate,
   getAssignmentsForDate,
+  calculateUserHoursWorked,
 } from "./queries";
 
 const mcp = new McpServer({
@@ -243,6 +244,41 @@ mcp.tool("Get assignments for date", {
         type: "text",
         text: JSON.stringify(assignment),
       })),
+    };
+  },
+});
+
+mcp.tool("Calculate user hours worked", {
+  description:
+    "Calculate total hours worked by a user within a date range, including session count",
+  inputSchema: z.object({
+    userId: z.string().uuid().describe("User's unique identifier"),
+    startDate: z.string().describe("Start date (YYYY-MM-DD format)"),
+    endDate: z.string().describe("End date (YYYY-MM-DD format)"),
+  }),
+  handler: async (args) => {
+    const results = await calculateUserHoursWorked(
+      args.userId,
+      args.startDate,
+      args.endDate
+    );
+    if (results.length === 0) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `No completed sessions found for user ${args.userId} between ${args.startDate} and ${args.endDate}`,
+          },
+        ],
+      };
+    }
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(results[0]),
+        },
+      ],
     };
   },
 });

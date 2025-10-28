@@ -118,3 +118,26 @@ export const getAssignmentsForDate = async (date: string) => {
   const res = await runQuery(query, [date]);
   return res.rows;
 };
+
+export const calculateUserHoursWorked = async (
+  userId: string,
+  startDate: string,
+  endDate: string
+) => {
+  const query = `
+    SELECT
+      p.id,
+      p.first_name,
+      p.last_name,
+      COUNT(s.id) as session_count,
+      SUM(EXTRACT(EPOCH FROM (s.clock_out - s.clock_in)) / 3600) as total_hours
+    FROM sessions s
+    JOIN profiles p ON s.user_id = p.id
+    WHERE s.user_id = $1
+      AND s.clock_out IS NOT NULL
+      AND DATE(s.clock_in) BETWEEN $2 AND $3
+    GROUP BY p.id, p.first_name, p.last_name
+  `;
+  const res = await runQuery(query, [userId, startDate, endDate]);
+  return res.rows;
+};
