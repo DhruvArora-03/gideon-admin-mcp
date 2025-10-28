@@ -1,14 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "starter-mcp-cloudflare",
+  "name": "gideon-admin-mcp",
   "main": "src/index.ts",
-  "compatibility_date": "2025-10-07"
-  // "compatibility_flags": [
-  //   "nodejs_compat"
-  // ],
-  // "vars": {
-  //   "MY_VAR": "my-variable"
-  // },
+  "compatibility_date": "2025-10-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "DB_URL": "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+  }
   // "kv_namespaces": [
   //   {
   //     "binding": "MY_KV_NAMESPACE",
